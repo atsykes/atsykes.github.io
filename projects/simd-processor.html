@@ -139,6 +139,7 @@
         <div class="prose">
           <h2 id="ver-h">Forwarding and hazard checks in the baseline</h2>
           <p>I built EX-to-ID and WB-to-ID forwarding with per-byte merging of partial writes, so only load-use hazards stall. Adding EX forwarding to a version that already had WB forwarding cut total cycles 19%, from 2,014 to 1,624, across a 16-program regression.</p>
+          <p>Two forwarding bugs came out of this work. Byte-masked partial writes needed a per-byte merge with a fixed priority: the EX result first, then WB, then the register file. A load-use hazard was also escaping the stall logic. I fixed both and added directed and mutation tests that catch them.</p>
           <p>A self-checking hazard-unit testbench runs 20,024 checks, and all of them pass. The baseline also passes the course regression suite in NC-Sim.</p>
         </div>
       </section>
