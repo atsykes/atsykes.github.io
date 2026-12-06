@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121a17" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Andrew Sykes, RTL design and verification">
-  <meta property="og:description" content="NoC router, pipelined SIMD processor, full-custom SRAM, and hot-fire data acquisition. Available 2027.">
+  <meta property="og:description" content="A 16-node mesh multicore chip from RTL to place and route, a full-custom SRAM, and hot-fire data acquisition. Available 2027.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://atsykes.com/images/og-card.png">
   <meta property="og:url" content="https://atsykes.com/">
@@ -48,8 +48,9 @@
 
           <h2 class="block-h">Features</h2>
           <ul class="features">
-            <li>5-port Network-on-Chip router for a 4×4 mesh, verified with 400 constrained-random packets and a scoreboard</li>
+            <li>5-port Network-on-Chip router for a 16-node mesh multicore: 7,680 of 7,680 packets delivered in the random stress test</li>
             <li>64-bit SIMD processor study: my multi-cycle divide unit and scoreboard ran up to 15.8× faster than the baseline</li>
+            <li>With a partner, took the 16-node chip through synthesis, static timing, equivalence checking, and place and route in 45&nbsp;nm</li>
             <li>Full-custom 512-bit 6T SRAM and 16-bit MAC datapath in Cadence Virtuoso, DRC and LVS clean</li>
             <li>Sole DAQ operator for liquid rocket engine hot-fire tests at the USC Liquid Propulsion Lab</li>
           </ul>
@@ -121,7 +122,7 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="projects-h">Projects</h2>
-          <p>RTL results come from simulation in Icarus Verilog. Team projects say who built what.</p>
+          <p>Simulation results come from Cadence NC-Sim and Icarus Verilog. Synthesis and place-and-route results use the FreePDK45 45&nbsp;nm library. Team projects say who built what.</p>
         </div>
 
         <article class="feature" aria-labelledby="noc-h">
@@ -151,13 +152,13 @@
             <button class="fig-toggle" type="button" data-mesh-toggle hidden>Pause animation</button>
           </figure>
           <div>
-            <h3 id="noc-h">Network-on-Chip router for a 4×4 mesh multicore</h3>
-            <p class="summary">A 5-port packet router in synthesizable Verilog. The course spec described a 4-node ring, so I extended it to a 2D mesh and designed my own internal header with separate X and Y hop counters.</p>
+            <h3 id="noc-h">Mesh NoC router for a 16-node multicore</h3>
+            <p class="summary">A 5-port virtual-cut-through router in synthesizable Verilog. The course spec described a 4-node ring with 2 directions, so I extended it to a 4×4 mesh. The mesh then became the network of a 16-processor chip.</p>
             <dl class="specline">
-              <dt>Design</dt><dd>2 virtual channels, round-robin arbitration, back-pressure flow control, 2-cycle hop latency</dd>
-              <dt>Verification</dt><dd>7 self-checking tests, including 400 constrained-random packets under random stalls with a scoreboard</dd>
-              <dt>Mesh result</dt><dd class="nums">240 of 240 all-to-all packets delivered with no loss, duplication, or corruption</dd>
-              <dt>My role</dt><dd>Team of 2. I owned the router, the arbiter, and router verification.</dd>
+              <dt>Design</dt><dd>2 virtual channels, per-VC round-robin arbitration, deadlock-free XY routing, back-pressure, 2-cycle hop latency</dd>
+              <dt>Mesh tests</dt><dd class="nums">10 self-checking tests on the 16-router mesh. The random all-to-all stress test delivered 7,680 of 7,680 packets with no loss or corruption.</dd>
+              <dt>Chip tests</dt><dd class="nums">10 system-level test sets for the 16-processor chip, covering all 240 source and destination pairs. All pass in NC-Sim against an instruction-level reference model.</dd>
+              <dt>My role</dt><dd>Team of 2. I designed the router, the arbiter, their verification, and the system-level test sets.</dd>
             </dl>
             <p class="more"><a class="textlink" href="projects/noc-router.html">Read the NoC router write-up</a></p>
           </div>
@@ -195,15 +196,16 @@
             <button class="fig-toggle" type="button" data-pipe-toggle hidden>Pause animation</button>
           </figure>
           <div>
-            <h3 id="simd-h">64-bit SIMD processor and microarchitecture study</h3>
-            <p class="summary">A 4-stage pipelined vector processor in synthesizable Verilog. Its single-cycle divider forced every instruction onto a roughly 100&nbsp;ns clock, so a partner and I compared five redesigns. My Version C, a multi-cycle divide unit plus a scoreboard, was the fastest.</p>
+            <h3 id="simd-h">Pipelined SIMD processor and chip physical design</h3>
+            <p class="summary">A 4-stage pipelined vector processor in synthesizable Verilog. Its single-cycle divider forced every instruction onto a roughly 100&nbsp;ns clock, so a partner and I compared five redesigns. My Version C, a multi-cycle divide unit plus a scoreboard, was the fastest. Sixteen of these processors then went into the mesh chip, which we took through place and route.</p>
             <dl class="specline">
-              <dt>Version C</dt><dd class="nums">Up to 15.8× faster than the baseline, best of 5 designs, for 1.6% more area than the version without the scoreboard</dd>
-              <dt>Clock</dt><dd class="nums">About 100 ns down to 1.84 ns after moving DIV, MOD and SQRT into a 64-cycle SFU</dd>
-              <dt>Forwarding</dt><dd class="nums">My EX/WB-to-ID forwarding cut baseline cycles 19%, verified by 20,024 hazard checks</dd>
-              <dt>My role</dt><dd>Baseline co-designed with a partner. I built the forwarding, the SFU, the scoreboard, and the combined Version E.</dd>
+              <dt>Version C</dt><dd class="nums">Up to 15.8× faster than the baseline at 23% less area, best of 5 designs on 20 benchmarks</dd>
+              <dt>Clock</dt><dd class="nums">About 100 ns down to 1.84 ns for one processor, after moving DIV, MOD and SQRT into a multi-cycle unit</dd>
+              <dt>Forwarding</dt><dd class="nums">My EX/WB-to-ID forwarding cut total cycles 19% across a 16-program regression and passed 20,024 hazard-unit checks</dd>
+              <dt>Chip flow</dt><dd class="nums">Team work, 16-node chip in 45 nm: timing met at 6.5 ns in synthesis and 13 ns after routing, with 0 setup or hold violations and 0 non-equivalent points in RTL-to-netlist equivalence checking</dd>
+              <dt>My role</dt><dd>Baseline co-designed with a partner. I built the forwarding, the SFU, the scoreboard, and the combined Version E. Synthesis, equivalence checking, and place and route were shared.</dd>
             </dl>
-            <p class="more"><a class="textlink" href="projects/simd-processor.html">Read the processor study write-up</a></p>
+            <p class="more"><a class="textlink" href="projects/simd-processor.html">Read the processor and chip write-up</a></p>
           </div>
         </article>
 
@@ -250,14 +252,14 @@
           <h2 id="exp-h">Experience</h2>
         </div>
         <article class="row" id="lpl" aria-labelledby="lpl-h">
-          <p class="row-label t-label">Feb 2026 to present</p>
+          <p class="row-label t-label">Apr 2026 to present</p>
           <div>
             <h3 id="lpl-h">DAQ Responsible Engineer</h3>
             <p class="org">USC Liquid Propulsion Laboratory, Los Angeles</p>
             <ul class="bullets">
               <li>Sole DAQ operator during liquid engine hot-fire tests, responsible for real-time data collection and data system readiness.</li>
               <li>Troubleshoot DAQ hardware with PCB schematics and electrical measurements to isolate instrumentation, wiring, and component faults.</li>
-              <li>Joined the Data Acquisition and Avionics team in February 2026 and was promoted in April. Assembled strain-gauge circuits for propulsion tank burst tests.</li>
+              <li>Promoted from Data Acquisition and Controls member, a role I started in February 2026. Assembled strain-gauge circuits for propulsion tank burst tests.</li>
             </ul>
           </div>
         </article>
@@ -279,7 +281,7 @@
             <h3 id="anrg-h">Research Assistant</h3>
             <p class="org">Autonomous Networks Research Group, USC</p>
             <ul class="bullets">
-              <li>Reproduced the SDBATS scheduling algorithm and built a Python pipeline that generates DAG workloads with GPT-4o and benchmarks HEFT, CPoP, and SDBATS by makespan.</li>
+              <li>Reproduced the SDBATS scheduling algorithm and built a Python pipeline that generates DAG workloads and benchmarks HEFT, CPoP, and SDBATS by makespan.</li>
             </ul>
           </div>
         </article>
@@ -305,16 +307,18 @@
         <div class="about-grid">
           <div class="prose">
             <p class="t-lead">I like hardware I can prove works, whether that's a router passing a random-traffic scoreboard or a DAQ system that's ready before a hot-fire countdown.</p>
-            <p>I'm finishing a B.S. in Computer Engineering and Computer Science at USC in December 2026 and continuing straight into the M.S. in Computer Engineering, graduating in May 2027. Most of my work sits close to the silicon: synthesizable Verilog, self-checking testbenches, and full-custom layout.</p>
+            <p>I'm finishing a B.S. in Computer Engineering and Computer Science at USC in December 2026 and continuing straight into the M.S. in Computer Engineering, graduating in May 2027. Most of my work sits close to the silicon: synthesizable Verilog, self-checking testbenches, full-custom layout, and the ASIC flow from synthesis to place and route.</p>
             <p>Away from the lab, I'm a drumline section leader in the USC Trojan Marching Band.</p>
             <dl class="specline">
               <dt>Education</dt><dd>M.S. Computer Engineering, May 2027. B.S. Computer Engineering and Computer Science, Dec 2026. University of Southern California.</dd>
               <dt>Standing</dt><dd>Major GPA 3.6, Viterbi Dean's List</dd>
               <dt>Coursework</dt><dd>VLSI System Design, MOS VLSI Design, Computer Architecture, Distributed and Embedded Systems</dd>
               <dt>Languages</dt><dd>Verilog, C/C++, Python</dd>
-              <dt>Verification</dt><dd>Self-checking testbenches, constrained-random stimulus, scoreboarding, directed testing</dd>
-              <dt>Tools</dt><dd>Cadence Virtuoso, QuestaSim, Icarus Verilog, Xilinx Vivado, KiCad, Git</dd>
-              <dt>Hardware</dt><dd>Nexys Artix-7, ATmega1284P, Teensy, Raspberry Pi, SPI, I²C, PCB debug</dd>
+              <dt>Verification</dt><dd>Self-checking and constrained-random testbenches, scoreboards, reference models, gate-level simulation</dd>
+              <dt>Digital design</dt><dd>RTL design, pipelining, FSMs, round-robin arbitration, virtual channels, flow control, Network-on-Chip (NoC)</dd>
+              <dt>ASIC flow</dt><dd>Logic synthesis, static timing analysis (STA), formal equivalence checking (LEC), place and route, 45 nm</dd>
+              <dt>Tools</dt><dd>Design Compiler, PrimeTime, Conformal LEC, Innovus, NC-Sim, Icarus Verilog, Virtuoso, QuestaSim, Vivado, KiCad, Git</dd>
+              <dt>Hardware</dt><dd>Nexys Artix-7 FPGA, ATmega1284P, Teensy, Arduino, Raspberry Pi, SPI, I²C, PCB debug</dd>
             </dl>
           </div>
           <div class="about-photos">
@@ -349,7 +353,7 @@
       </div>
       <div class="footer-meta t-label">
         <span>AS-2027, Andrew Sykes</span>
-        <span>Rev. Nov 16, 2026</span>
+        <span>Rev. Dec 5, 2026</span>
       </div>
     </div>
   </footer>

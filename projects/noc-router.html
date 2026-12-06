@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>NoC router for a 4×4 mesh, Andrew Sykes</title>
-  <meta name="description" content="A 5-port Network-on-Chip router in synthesizable Verilog with two virtual channels, round-robin arbitration, XY routing, and constrained-random verification.">
+  <title>Mesh NoC router for a 16-node multicore, Andrew Sykes</title>
+  <meta name="description" content="A 5-port Network-on-Chip router in synthesizable Verilog for a 4×4 mesh: two virtual channels, round-robin arbitration, XY routing, and 7,680 of 7,680 packets delivered in the mesh stress test.">
   <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121a17" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="NoC router for a 4×4 mesh, Andrew Sykes">
+  <meta property="og:title" content="Mesh NoC router for a 16-node multicore, Andrew Sykes">
   <meta property="og:type" content="article">
   <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,13 +39,13 @@
     <header class="doc-head">
       <div class="wrap">
         <p class="crumbs t-small"><a href="../#projects">All projects</a></p>
-        <h1 class="t-display">NoC router for a 4×4 mesh</h1>
-        <p class="t-lead">A 5-port packet router in synthesizable Verilog, built for a 16-node mesh multicore in USC's VLSI System Design course.</p>
+        <h1 class="t-display">Mesh NoC router for a 16-node multicore</h1>
+        <p class="t-lead">A 5-port virtual-cut-through router in synthesizable Verilog. Sixteen of them form the 4×4 mesh network of a 16-processor chip built in USC's VLSI System Design course.</p>
         <dl class="specline">
-          <dt>Dates</dt><dd>Aug 2026 to present</dd>
-          <dt>Tools</dt><dd>Verilog, Icarus Verilog</dd>
-          <dt>Team</dt><dd>2 people. I designed the router, the round-robin arbiter, the internal header format, and the router testbenches. My partner built the network interface and the mesh top module.</dd>
-          <dt>Results</dt><dd>From RTL simulation. Synthesis, timing, and area come later in the course.</dd>
+          <dt>Dates</dt><dd>Aug to Dec 2026</dd>
+          <dt>Tools</dt><dd>Verilog, Icarus Verilog, Cadence NC-Sim</dd>
+          <dt>Team</dt><dd>2 people. I designed the router, the round-robin arbiter, and their testbenches, verified the 16-router mesh, and designed the system-level test sets for the full chip. The network interface and the chip integration were team work, and my partner built the network interface testbench.</dd>
+          <dt>Results</dt><dd>From RTL simulation. Synthesis, timing, and place and route of the full chip are on the <a href="simd-processor.html#chip-h">processor and chip page</a>.</dd>
         </dl>
       </div>
     </header>
@@ -56,8 +56,9 @@
         <p class="row-label t-label">Overview</p>
         <div class="prose">
           <h2 id="ov-h">From a ring spec to a mesh</h2>
-          <p>The course's architecture spec describes a router for a 4-node bidirectional ring: two ring directions plus a local port. This semester the target is a 4×4 mesh, so I redesigned the router for four mesh directions plus the local processing-element (PE) port.</p>
-          <p>The grader compiles our RTL unmodified against its own testbench. That fixes the top-level module, its 16 sets of node ports, the 64-bit packet format, and the local-port timing, so every internal choice had to fit those rules.</p>
+          <p>The course's architecture spec describes a router for a 4-node bidirectional ring: two ring directions plus a local port. Our target was a 4×4 mesh, so I extended the router to four mesh directions plus the local processing-element (PE) port.</p>
+          <p>The grader compiled our RTL unmodified against its own testbench. That fixed the top-level module, its 16 sets of node ports, the 64-bit packet format, and the local-port timing, so every internal choice had to fit those rules.</p>
+          <p>Later in the course the mesh became the network of a 16-node chip: each node has a router, a network interface controller (NIC), and a 64-bit SIMD processor.</p>
         </div>
       </section>
 
@@ -138,20 +139,10 @@
       <section class="row" aria-labelledby="rt-h">
         <p class="row-label t-label">Routing</p>
         <div class="prose">
-          <h2 id="rt-h">XY routing with separate hop counters</h2>
+          <h2 id="rt-h">XY routing on a header written for a ring</h2>
           <p>Packets finish all X hops, then all Y hops, then eject to the PE. Dimension-order routing is deadlock-free in a mesh because no cycle of channel dependencies can form.</p>
-          <p>I replaced the spec's single direction bit and unary hop count with my own internal header. It carries separate X and Y hop counters, and each hop counts the active one down, so the remaining distance is always in the packet.</p>
-          <div class="table-wrap">
-            <table>
-              <caption><b>Table 1.</b> Routing fields: course spec compared with my internal header</caption>
-              <thead><tr><th scope="col">Field</th><th scope="col">Course spec (ring)</th><th scope="col">My header (mesh)</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Direction</th><td>1 direction bit</td><td>X and Y direction bits</td></tr>
-                <tr><th scope="row">Distance</th><td>Unary hop count</td><td>Separate 4-bit hop-X and hop-Y counters, decremented each hop</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <p>A code review found that packets injected in the grader's format were being misrouted. The fix is a translator at each PE port in the mesh top. It computes the internal fields when a packet is injected and restores the original format on delivery, so packets leave bit-identical to how they entered.</p>
+          <p>The grader injects packets in the format the spec defined for the ring. The router reads the destination x and y fields from that header and compares them with its own coordinates to choose a direction. Reserved bits pass through unchanged, so a packet leaves bit-identical to how it entered.</p>
+          <p>An earlier version carried separate X and Y hop counters in an internal header, with a translator at each PE port. The final design routes on the destination fields directly, so the translator is gone.</p>
         </div>
       </section>
 
@@ -159,10 +150,10 @@
         <p class="row-label t-label">Verification</p>
         <div class="prose">
           <h2 id="ver-h">Layered, self-checking tests</h2>
-          <p>Every testbench checks its own results, so a regression shows up immediately. Testing moved from directed checks to contention, then to cycle-by-cycle handshakes, and finally to constrained-random traffic with a scoreboard keyed by packet ID.</p>
+          <p>Every testbench checks its own results, so a regression shows up immediately. Testing moved from one router to two routers, then to the full 16-router mesh, and from directed checks to constrained-random traffic with a scoreboard keyed by packet ID.</p>
           <div class="table-wrap">
             <table>
-              <caption><b>Table 2.</b> Router test results, Icarus Verilog</caption>
+              <caption><b>Table 1.</b> Router, handshake, and arbiter tests, Icarus Verilog</caption>
               <thead><tr><th scope="col">Test</th><th scope="col">What it checks</th><th scope="col">Result</th></tr></thead>
               <tbody>
                 <tr><th scope="row">Reset</th><td>Every ready output is 1, every send is 0, polarity is 0</td><td class="pass">Pass</td></tr>
@@ -174,10 +165,55 @@
                 <tr><th scope="row">Random traffic</th><td>400 random legal packets with random stalls on every output; scoreboard checks loss, duplication, and corruption</td><td class="pass">Pass</td></tr>
                 <tr><th scope="row">Two-router handshake</th><td>Cycle-by-cycle trace with the sink stalled and released; 10 packets in order</td><td class="pass">Pass</td></tr>
                 <tr><th scope="row">Arbiter</th><td>4, then 2, then 1 requester; winner and pointer checked for each of 21 grants</td><td class="pass">Pass</td></tr>
-                <tr><th scope="row">4×4 mesh, all-to-all</th><td>240 packets across both VCs, each to the correct node</td><td class="pass">240 / 240</td></tr>
               </tbody>
             </table>
           </div>
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 2.</b> 4×4 mesh testbench, 10 tests, Icarus Verilog</caption>
+              <thead><tr><th scope="col">Test</th><th scope="col">What it checks</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Reset</th><td>Reset values on all 16 nodes</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Polarity</th><td>The global polarity bit toggles on each of 12 clock edges</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Single hop</th><td>One hop in each of the 4 directions, on both VCs</td><td class="pass">8 / 8</td></tr>
+                <tr><th scope="row">Multi-hop XY</th><td>Multi-hop routes on both VCs, 10 to 14 cycles each</td><td class="pass">8 / 8</td></tr>
+                <tr><th scope="row">Shared link</th><td>Both VCs time-sharing one link</td><td class="pass">4 / 4</td></tr>
+                <tr><th scope="row">4-way contention</th><td>Four inputs into one node, with the round-robin order checked</td><td class="pass">8 / 8</td></tr>
+                <tr><th scope="row">Back-pressure</th><td>An output held for 40 cycles with 6 packets queued: none delivered while held, all 6 after release</td><td class="pass">6 / 6</td></tr>
+                <tr><th scope="row">Reset during traffic</th><td>Reset asserted while packets are in flight</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Gather</th><td>16 phases, each with 15 senders to 1 node</td><td class="pass">15 / 15 per phase</td></tr>
+                <tr><th scope="row">Random all-to-all stress</th><td>16 sources sending 480 packets each, checked for duplicates and corruption</td><td class="pass">7,680 / 7,680</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="row" aria-labelledby="sys-h">
+        <p class="row-label t-label">Chip tests</p>
+        <div class="prose">
+          <h2 id="sys-h">Testing the mesh inside the 16-processor chip</h2>
+          <p>Once 16 processors and 16 NICs were connected to the mesh, the question changed from whether the router works to whether the chip works. I designed 10 system-level test sets for it. Each set is a group of 16 programs, one per processor, that send and receive packets through the memory-mapped NIC registers.</p>
+          <p>A set passes only if every data memory matches its expected dump bit for bit and the packet ledger is clean: packets sent equal packets received, with none lost, misrouted, or duplicated. Expected results come from an instruction-level reference model of all 16 processors, the NICs, and the mesh. The model checks each set on 30 random schedules, so no expected value depends on timing.</p>
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 3.</b> System-level test sets, Cadence NC-Sim. Each set runs twice with a reset in between.</caption>
+              <thead><tr><th scope="col">Set</th><th scope="col">What it covers</th><th scope="col">Packets</th><th scope="col">Result</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Same program</th><td>One ALU program (every R-type operation at every legal width, divide by zero) on all 16 processors at once</td><td>0</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Mixed programs</th><td>All 15 processor test programs at once, one per node</td><td>0</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">All pairs</th><td>All 240 source and destination pairs, so every route from 1 to 6 hops</td><td>240</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">All pairs, VCs flipped</th><td>The same 240 pairs on the opposite virtual channel</td><td>240</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Many to one</th><td>15 nodes sending to 1 node, through every input port and both VCs</td><td>17</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Reserved bits</th><td>Reserved and source bits and payload patterns arrive bit-exact</td><td>64</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Address map</th><td>NIC address map, aliases, reset values, and no stray memory writes</td><td>16</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Bursts</th><td>Bursts of 16 packets into slow receivers; senders block and release</td><td>100</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Slow receivers</th><td>The same traffic with delayed receives</td><td>100</td><td class="pass">Pass</td></tr>
+                <tr><th scope="row">Tight loops</th><td>Back-to-back NIC load, branch, and store with no NOPs between them</td><td>48</td><td class="pass">Pass</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>That is 825 packets per run across the 10 sets. The course's own sample program also passes: 48 of 48 packets delivered and all 2,048 memory locations matching.</p>
         </div>
       </section>
 
@@ -205,21 +241,17 @@
       </section>
 
       <section class="row" aria-labelledby="next-h">
-        <p class="row-label t-label">Next</p>
+        <p class="row-label t-label">Next step</p>
         <div class="prose">
-          <h2 id="next-h">What's left</h2>
-          <ul class="bullets">
-            <li>Arbitration shown for every output with all of its inputs requesting at once.</li>
-            <li>SystemVerilog assertions and functional coverage on the router.</li>
-            <li>Synthesis with Synopsys Design Compiler, equivalence checking, timing, and place and route later in the course.</li>
-          </ul>
-          <p class="muted t-small">Source code isn't posted while the course is running, in line with USC's academic integrity policy. I'm happy to walk through the design in an interview.</p>
+          <h2 id="next-h">From RTL to layout</h2>
+          <p>My partner and I took the 16-node chip through synthesis, static timing analysis, equivalence checking, and place and route in 45&nbsp;nm. Those results are on the <a href="simd-processor.html#chip-h">processor and chip page</a>.</p>
+          <p class="muted t-small">Source code isn't posted, in line with USC's academic integrity policy. I'm happy to walk through the design in an interview.</p>
         </div>
       </section>
 
       <nav class="next-prev" aria-label="Project pages">
         <a class="textlink" href="../#projects">All projects</a>
-        <a class="textlink" href="simd-processor.html">Next: SIMD processor study</a>
+        <a class="textlink" href="simd-processor.html">Next: SIMD processor and chip</a>
       </nav>
     </div>
   </main>
@@ -239,7 +271,7 @@
       </div>
       <div class="footer-meta t-label">
         <span>AS-2027, Andrew Sykes</span>
-        <span>Rev. Nov 16, 2026</span>
+        <span>Rev. Dec 5, 2026</span>
       </div>
     </div>
   </footer>
