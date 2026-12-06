@@ -16,7 +16,9 @@ Then open http://localhost:8000. Opening `index.html` by double-clicking works t
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Home: pinout hero, projects, experience, about, contact |
+| `index.html` | Home: pinout hero, about, revision history, contact |
+| `projects/index.html` | Projects page: results table and every project |
+| `experience/index.html` | Experience page |
 | `projects/noc-router.html` | NoC router write-up |
 | `projects/simd-processor.html` | SIMD processor write-up |
 | `404.html` | Not-found page (GitHub Pages uses it automatically) |

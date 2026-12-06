@@ -392,3 +392,7 @@ tr.is-best th, tr.is-best td { font-weight: 700; background: var(--head); }
 .characteristics { padding-block: var(--s-5) var(--s-6); border-bottom: var(--line-thin) solid var(--rule); }
 .characteristics table { min-width: 620px; }
 @media (max-width: 899px) { .docno { display: none; } }
+.section-flush .row:last-of-type, .section-flush .also { border-bottom: 0; }
+.doc-head .t-lead + .specline { margin-top: var(--s-5); }
+.row h2.t-h3 { margin-bottom: var(--s-1); }
+.feature h2.t-h3 { margin-bottom: var(--s-3); }
