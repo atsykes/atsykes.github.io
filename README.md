@@ -26,6 +26,8 @@ Then open http://localhost:8000. Opening `index.html` by double-clicking works t
 | `css/base.css` | Layout and components. It uses only the tokens. |
 | `js/site.js` | Header on scroll, copy-email button, router and pipeline animations |
 | `js/wave-viewer.js` | Interactive waveform viewer on the SIMD page |
+| `js/layout-viewer.js` | Interactive place-and-route viewer on the SIMD page. Its text and numbers are at the top of the file. |
+| `images/pnr/` | Innovus screenshots for that viewer, cropped from the place-and-route report |
 | `js/waves-data.js` | Waveform data for the viewer, generated from the VCDs by `../wave-tools/build.py`. Don't edit by hand. |
 | `fonts/` | Instrument Sans (variable) and IBM Plex Mono, WOFF2, with their OFL licenses |
 | `images/` | Favicon, share image, and your photos |

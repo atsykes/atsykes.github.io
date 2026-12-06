@@ -396,3 +396,21 @@ tr.is-best th, tr.is-best td { font-weight: 700; background: var(--head); }
 .doc-head .t-lead + .specline { margin-top: var(--s-5); }
 .row h2.t-h3 { margin-bottom: var(--s-1); }
 .feature h2.t-h3 { margin-bottom: var(--s-3); }
+
+/* Interactive place-and-route viewer (SIMD page). Shares the waveform viewer's buttons. */
+.layout { margin-top: var(--s-4); border: var(--line-fig) solid var(--ink); background: var(--surface); padding: var(--s-4); }
+.layout-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--s-5); margin-top: var(--s-4); align-items: start; }
+.layout-pane { aspect-ratio: 1; overflow: auto; overscroll-behavior: contain; background: #000; border: var(--line-thin) solid var(--ink); touch-action: pan-x pan-y; }
+.layout-pane.is-zoomed { cursor: grab; }
+.layout-pane.is-zoomed:active { cursor: grabbing; }
+.layout-img { display: block; width: 100%; max-width: none; height: auto; user-select: none; -webkit-user-drag: none; }
+.layout-look { margin-top: var(--s-3); font-size: var(--fs-small); min-height: 6em; }
+.layout-side .wave-tabs + .layout-look { margin-top: var(--s-3); }
+.layout-side .layout-look:first-child, .layout-side [hidden] + .layout-look { margin-top: 0; }
+.layout-facts { margin-top: var(--s-4); padding-top: var(--s-3); border-top: var(--line-thin) solid var(--rule); }
+.layout-fallback img { width: 100%; max-width: 560px; }
+@media (max-width: 799px) {
+  .layout { padding: var(--s-3); }
+  .layout-body { grid-template-columns: minmax(0, 1fr); }
+  .layout-look { min-height: 0; }
+}
