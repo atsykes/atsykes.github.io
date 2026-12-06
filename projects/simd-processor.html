@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>SIMD processor study, Andrew Sykes</title>
-  <meta name="description" content="A 4-stage pipelined 64-bit SIMD processor and a five-way microarchitecture study. Version C, a multi-cycle divide unit plus a scoreboard, ran up to 15.8 times faster than the baseline.">
+  <title>SIMD processor and chip physical design, Andrew Sykes</title>
+  <meta name="description" content="A 4-stage pipelined 64-bit SIMD processor and a five-way microarchitecture study. Version C, a multi-cycle divide unit plus a scoreboard, ran up to 15.8 times faster than the baseline. Sixteen of them went into a mesh chip taken through synthesis and place and route in 45 nm.">
   <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121a17" media="(prefers-color-scheme: dark)">
-  <meta property="og:title" content="SIMD processor study, Andrew Sykes">
+  <meta property="og:title" content="SIMD processor and chip physical design, Andrew Sykes">
   <meta property="og:type" content="article">
   <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,13 +39,13 @@
     <header class="doc-head">
       <div class="wrap">
         <p class="crumbs t-small"><a href="../#projects">All projects</a></p>
-        <h1 class="t-display">SIMD processor study</h1>
-        <p class="t-lead">A 4-stage pipelined 64-bit vector processor in synthesizable Verilog, and a five-way study of how to make it faster. Version C, my multi-cycle divide unit plus a scoreboard, came out on top.</p>
+        <h1 class="t-display">SIMD processor and chip physical design</h1>
+        <p class="t-lead">A 4-stage pipelined 64-bit vector processor in synthesizable Verilog, and a five-way study of how to make it faster. Version C, my multi-cycle divide unit plus a scoreboard, came out on top. Sixteen copies of it then went into a mesh chip that my partner and I took through synthesis and place and route.</p>
         <dl class="specline">
-          <dt>Dates</dt><dd>Oct 2026 to present</dd>
-          <dt>Tools</dt><dd>Verilog, Synopsys DesignWare, Synopsys Design Compiler (FreePDK45, 45 nm), Cadence NC-Sim, Icarus Verilog</dd>
-          <dt>Team</dt><dd>2 people. We co-designed the baseline. I built its forwarding and Versions B, C, and E. My partner built Version D's issue scheduler, the 20-program benchmark testbench, and the synthesis and equivalence-checking flow. We ran the comparison together.</dd>
-          <dt>Results</dt><dd>Clock periods and areas come from Design Compiler synthesis, and cycle counts come from simulation. See the notes at the end.</dd>
+          <dt>Dates</dt><dd>Oct to Dec 2026</dd>
+          <dt>Tools</dt><dd>Verilog, Synopsys DesignWare, Design Compiler, PrimeTime, Cadence Conformal LEC, Innovus, NC-Sim, Icarus Verilog. FreePDK45, 45 nm.</dd>
+          <dt>Team</dt><dd>2 people. We co-designed the baseline. I built its forwarding and Versions B, C, and E. My partner built Version D's issue scheduler, the 20-program benchmark testbench, and the processor's synthesis and equivalence-checking flow. We ran the comparison together, and the chip's synthesis, equivalence checking, and place and route were team work.</dd>
+          <dt>Results</dt><dd>Clock periods and areas come from Design Compiler and Innovus, and cycle counts come from simulation. See the notes at the end.</dd>
         </dl>
       </div>
     </header>
@@ -138,7 +138,7 @@
         <div class="prose">
           <h2 id="ver-h">Forwarding and hazard checks in the baseline</h2>
           <p>I built EX-to-ID and WB-to-ID forwarding with per-byte merging of partial writes, so only load-use hazards stall. Adding EX forwarding to a version that already had WB forwarding cut total cycles 19%, from 2,014 to 1,624, across a 16-program regression.</p>
-          <p>Self-checking testbenches run 20,024 directed and random hazard checks. To be sure they catch real problems, I injected bugs into the design on purpose and confirmed the testbenches flagged them. The baseline also passes the course regression suite in NC-Sim.</p>
+          <p>A self-checking hazard-unit testbench runs 20,024 checks, and all of them pass. The baseline also passes the course regression suite in NC-Sim.</p>
         </div>
       </section>
 
@@ -156,21 +156,54 @@
         </figure>
       </section>
 
+      <section class="row" aria-labelledby="chip-h">
+        <p class="row-label t-label">Chip</p>
+        <div class="prose">
+          <h2 id="chip-h">Sixteen processors, from RTL to place and route</h2>
+          <p>The full chip holds 16 Version C processors, 16 network interface controllers, and the <a href="noc-router.html">4×4 mesh of routers</a>. My partner and I took it through the ASIC flow as a team: synthesis in Design Compiler, static timing in PrimeTime, gate-level simulation with back-annotated delays, equivalence checking in Conformal LEC, and place and route in Innovus. The library is FreePDK45, 45&nbsp;nm.</p>
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 2.</b> The 16-node chip after synthesis and after place and route. The SFU takes 32 cycles in this configuration.</caption>
+              <thead><tr><th scope="col">Item</th><th scope="col">Synthesis</th><th scope="col">Place and route</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Clock period</th><td>6.5 ns, slack +0.006 ns</td><td>13 ns, 0 violating paths</td></tr>
+                <tr><th scope="row">Worst slack after routing</th><td>n/a</td><td>Setup +1.579 ns</td></tr>
+                <tr><th scope="row">Worst hold slack after clock tree</th><td>n/a</td><td>+0.067 ns</td></tr>
+                <tr><th scope="row">Standard-cell area</th><td>2.92 mm², 855,925 cells</td><td>2.61 mm²</td></tr>
+                <tr><th scope="row">Core and die area</th><td>n/a</td><td>4.50 and 4.67 mm², 58% utilization</td></tr>
+                <tr><th scope="row">Clock tree</th><td>Ideal</td><td>Insertion delay 0.82 to 0.90 ns, skew 0.083 ns</td></tr>
+                <tr><th scope="row">Wire length</th><td>n/a</td><td>17.4 m</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="bullets">
+            <li><strong>Divider latency against clock period.</strong> We swept SFU latencies of 8, 16, and 32 cycles against clock periods from 6.5 to 30&nbsp;ns. At 8 cycles the chip met timing only at 20&nbsp;ns. At 32 cycles it met 6.5&nbsp;ns, a 3× shorter period and a 3.3× lower area-delay product.</li>
+            <li><strong>Critical path.</strong> It runs from the ID/EX register through the ALU's 64-bit multiplier and the EX-to-ID forwarding mux into the branch decision and the PC register.</li>
+            <li><strong>Place and route.</strong> We tried 6.5, 10, and 13&nbsp;ns. 13&nbsp;ns was the shortest period with positive slack after routing, with zero violating setup or hold paths.</li>
+            <li><strong>Gate-level simulation.</strong> The synthesized netlist, with back-annotated delays at 6.5&nbsp;ns, passes the course sample program and two of my system test sets, including the one that sends a packet between all 240 pairs of nodes.</li>
+            <li><strong>Equivalence checking.</strong> RTL against netlist ends with 0 non-equivalent points and 58,438 points proven equivalent, including every mesh and NIC point. The first run reported 7,392 non-equivalent points. They weren't bugs: the sequential DesignWare dividers were black boxes in the RTL but gates in the netlist. Black-boxing them on both sides, which the TA approved, and mapping them by instance name fixed it.</li>
+            <li><strong>What isn't proven.</strong> 7,083 flip-flops in the processors' multiplier logic ended as "abort" under light effort, which means neither proven nor failing. The DesignWare internals are covered by gate-level simulation, not by the equivalence check.</li>
+            <li><strong>Layout checks.</strong> Connectivity is clean. The design-rule check reports 1 metal-1 spacing violation. An ECO fix removed it but added 259,399 max-capacitance violations, so we kept the 1 violation and documented it.</li>
+          </ul>
+        </div>
+      </section>
+
       <section class="row" aria-labelledby="notes-h">
         <p class="row-label t-label">Notes</p>
         <div class="prose">
           <h2 id="notes-h">How to read these numbers</h2>
           <ul class="bullets">
             <li>The baseline's ≈100&nbsp;ns period is an upper bound, so speedups against it could shrink somewhat with a tighter synthesis run.</li>
-            <li>The fast designs' periods are achieved critical-path lengths with small negative slack, not signed-off timing.</li>
-            <li>Place and route and activity-annotated power come later in the course.</li>
+            <li>The study's clock periods, such as 1.84&nbsp;ns, are achieved critical-path lengths for one processor with a 64-cycle SFU, with small negative slack. They aren't signed-off timing.</li>
+            <li>The chip numbers are for all 16 nodes with a 32-cycle SFU. Its clock after place and route is 13&nbsp;ns, and the two sets of numbers shouldn't be mixed.</li>
+            <li>The chip was placed and routed for a course. It was not fabricated.</li>
           </ul>
-          <p class="muted t-small">Source code isn't posted while the course is running, in line with USC's academic integrity policy. I'm happy to walk through the design in an interview.</p>
+          <p class="muted t-small">Source code isn't posted, in line with USC's academic integrity policy. I'm happy to walk through the design in an interview.</p>
         </div>
       </section>
 
       <nav class="next-prev" aria-label="Project pages">
-        <a class="textlink" href="noc-router.html">Previous: NoC router</a>
+        <a class="textlink" href="noc-router.html">Previous: Mesh NoC router</a>
         <a class="textlink" href="../#projects">All projects</a>
       </nav>
     </div>
@@ -191,7 +224,7 @@
       </div>
       <div class="footer-meta t-label">
         <span>AS-2027, Andrew Sykes</span>
-        <span>Rev. Nov 16, 2026</span>
+        <span>Rev. Dec 5, 2026</span>
       </div>
     </div>
   </footer>
