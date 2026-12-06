@@ -17,6 +17,7 @@
   <script src="../js/site.js" defer></script>
   <script src="../js/waves-data.js" defer></script>
   <script src="../js/wave-viewer.js" defer></script>
+  <script src="../js/layout-viewer.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -139,6 +140,7 @@
         <div class="prose">
           <h2 id="ver-h">Forwarding and hazard checks in the baseline</h2>
           <p>I built EX-to-ID and WB-to-ID forwarding with per-byte merging of partial writes, so only load-use hazards stall. Adding EX forwarding to a version that already had WB forwarding cut total cycles 19%, from 2,014 to 1,624, across a 16-program regression.</p>
+          <p>Two forwarding bugs came out of this work. Byte-masked partial writes needed a per-byte merge with a fixed priority: the EX result first, then WB, then the register file. A load-use hazard was also escaping the stall logic. I fixed both and added directed and mutation tests that catch them.</p>
           <p>A self-checking hazard-unit testbench runs 20,024 checks, and all of them pass. The baseline also passes the course regression suite in NC-Sim.</p>
         </div>
       </section>
@@ -177,6 +179,19 @@
               </tbody>
             </table>
           </div>
+          <p>Step through the five place-and-route stages below. Each one shows the Innovus layout at that point and the numbers its timing report gave.</p>
+        </div>
+        <figure class="row-wide">
+          <div class="layout" data-layout="../images/pnr/">
+            <div class="layout-fallback">
+              <img class="photo" src="../images/pnr/pnr-5-final.webp" width="1200" height="1200" loading="lazy" alt="The final routed chip in Innovus, colored by metal layer.">
+              <p class="wave-fallback">The interactive layout viewer needs JavaScript. It steps through the floorplan, placement, clock tree, routing, and final design of the 16-node chip.</p>
+            </div>
+          </div>
+          <figcaption><b>Figure 3.</b> The 16-node chip at each place-and-route stage, from Innovus screenshots in our place-and-route report.</figcaption>
+        </figure>
+        <p class="row-label t-label" aria-hidden="true"></p>
+        <div class="prose">
           <ul class="bullets">
             <li><strong>Divider latency against clock period.</strong> We swept SFU latencies of 8, 16, and 32 cycles against clock periods from 6.5 to 30&nbsp;ns. At 8 cycles the chip met timing only at 20&nbsp;ns. At 32 cycles it met 6.5&nbsp;ns, a 3× shorter period and a 3.3× lower area-delay product.</li>
             <li><strong>Critical path.</strong> It runs from the ID/EX register through the ALU's 64-bit multiplier and the EX-to-ID forwarding mux into the branch decision and the PC register.</li>
