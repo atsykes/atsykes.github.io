@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Andrew Sykes, RTL design and verification</title>
   <meta name="description" content="Andrew Sykes designs and verifies digital hardware in Verilog. M.S. Computer Engineering at USC, available for full-time DV, RTL, FPGA, and avionics roles in 2027.">
-  <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#121a17" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
   <meta property="og:title" content="Andrew Sykes, RTL design and verification">
   <meta property="og:description" content="A 16-node mesh multicore chip from RTL to place and route, a full-custom SRAM, and hot-fire data acquisition. Available 2027.">
   <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://atsykes.com/">
   <link rel="canonical" href="https://atsykes.com/">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/instrument-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <script>document.documentElement.classList.add('js')</script>
@@ -34,6 +34,7 @@
           <li><a href="AndrewSykes_Resume.pdf">Resume</a></li>
         </ul>
       </nav>
+      <span class="docno">ASDS001C, revised December 2026</span>
     </div>
   </header>
 
@@ -46,7 +47,7 @@
           <h1 id="name" class="t-display">Andrew Sykes</h1>
           <p class="t-lead">RTL design and design verification. M.S.&nbsp;Computer Engineering, USC, May&nbsp;2027.</p>
 
-          <h2 class="block-h">Features</h2>
+          <h2 class="block-h"><span class="num">1</span>Features</h2>
           <ul class="features">
             <li>5-port Network-on-Chip router for a 16-node mesh multicore: 7,680 of 7,680 packets delivered in the random stress test</li>
             <li>64-bit SIMD processor study: my multi-cycle divide unit and scoreboard ran up to 15.8× faster than the baseline</li>
@@ -55,7 +56,7 @@
             <li>Sole DAQ operator for liquid rocket engine hot-fire tests at the USC Liquid Propulsion Lab</li>
           </ul>
 
-          <h2 class="block-h">Applications</h2>
+          <h2 class="block-h"><span class="num">2</span>Applications</h2>
           <p class="apps">Design verification, RTL and ASIC design, FPGA, and avionics hardware. Available for full-time roles in 2027.</p>
 
           <div class="btns">
@@ -121,8 +122,30 @@
     <section class="section" id="projects" aria-labelledby="projects-h">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="projects-h">Projects</h2>
+          <h2 id="projects-h"><span class="num">3</span>Projects</h2>
           <p>Simulation results come from Cadence NC-Sim and Icarus Verilog. Synthesis and place-and-route results use the FreePDK45 45&nbsp;nm library. Team projects say who built what.</p>
+        </div>
+
+        <div class="characteristics">
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 1.</b> Project characteristics. Each project has its own write-up with figures and waveforms.</caption>
+              <thead><tr><th scope="col">Parameter</th><th scope="col">Test conditions</th><th scope="col">Result</th><th scope="col">Unit</th></tr></thead>
+              <tbody>
+                <tr class="group"><th scope="colgroup" colspan="4">Mesh NoC router for a 16-node multicore <a href="projects/noc-router.html">Read the write-up</a></th></tr>
+                <tr><td>Hop latency</td><td>Uncontended, either virtual channel</td><td class="n">2</td><td>cycles</td></tr>
+                <tr><td>Packets delivered</td><td>Random all-to-all stress test, 16 sources × 480 packets</td><td class="n">7,680 of 7,680</td><td>packets</td></tr>
+                <tr><td>System test sets passing</td><td>16-processor chip, all 240 source and destination pairs, NC-Sim</td><td class="n">10 of 10</td><td>sets</td></tr>
+                <tr class="group"><th scope="colgroup" colspan="4">Pipelined SIMD processor and chip physical design <a href="projects/simd-processor.html">Read the write-up</a></th></tr>
+                <tr><td>Speedup over baseline</td><td>Version C, 20 benchmarks, best of 5 designs</td><td class="n">up to 15.8</td><td>×</td></tr>
+                <tr><td>Cycle reduction from forwarding</td><td>EX/WB-to-ID forwarding, 16-program regression</td><td class="n">19</td><td>%</td></tr>
+                <tr><td>Clock period, synthesis <sup>(1)</sup></td><td>16-node chip, Design Compiler and PrimeTime, 45 nm</td><td class="n">6.5</td><td>ns</td></tr>
+                <tr><td>Clock period, post-route <sup>(1)</sup></td><td>16-node chip, Innovus, 0 setup or hold violations</td><td class="n">13</td><td>ns</td></tr>
+                <tr><td>Non-equivalent points <sup>(1)</sup></td><td>RTL against netlist, Conformal LEC</td><td class="n">0</td><td>points</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">(1) Team work with a partner.</p>
         </div>
 
         <article class="feature" aria-labelledby="noc-h">
@@ -249,7 +272,7 @@
     <section class="section" id="experience" aria-labelledby="exp-h">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="exp-h">Experience</h2>
+          <h2 id="exp-h"><span class="num">4</span>Experience</h2>
         </div>
         <article class="row" id="lpl" aria-labelledby="lpl-h">
           <p class="row-label t-label">Apr 2026 to present</p>
@@ -302,7 +325,7 @@
     <section class="section about" id="about" aria-labelledby="about-h">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="about-h">About</h2>
+          <h2 id="about-h"><span class="num">5</span>About</h2>
         </div>
         <div class="about-grid">
           <div class="prose">
@@ -332,6 +355,21 @@
             </figure>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ============ REVISION HISTORY ============ -->
+    <section class="section" id="history" aria-labelledby="history-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="history-h"><span class="num">6</span>Revision history</h2>
+        </div>
+        <p class="rev-head"><span>Changes from revision B (November 2026) to revision C (December 2026)</span><span>Section</span></p>
+        <ul class="rev-list">
+          <li><span>Added synthesis, equivalence checking, and place and route of the 16-node chip</span><span>3</span></li>
+          <li><span>Changed the mesh result from 240 packets to 7,680 packets</span><span>3</span></li>
+          <li><span>Added 10 system-level test sets for the 16-processor chip</span><span>3</span></li>
+        </ul>
       </div>
     </section>
   </main>
