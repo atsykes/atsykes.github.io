@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Projects, Andrew Sykes</title>
+  <meta name="description" content="A 16-node mesh multicore chip from RTL to place and route, a full-custom SRAM, a multiply-accumulate datapath, and embedded and FPGA projects by Andrew Sykes.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Projects, Andrew Sykes">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://atsykes.com/images/og-card.png">
+  <meta property="og:url" content="https://atsykes.com/projects/">
+  <link rel="canonical" href="https://atsykes.com/projects/">
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/instrument-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script src="../js/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="mark" href="../" aria-label="AS-2027, Andrew Sykes, home">AS-2027</a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../">About</a></li>
+          <li><a href="../projects/" aria-current="page">Projects</a></li>
+          <li class="nav-hide-sm"><a href="../experience/">Experience</a></li>
+          <li><a href="../AndrewSykes_Resume.pdf">Resume</a></li>
+        </ul>
+      </nav>
+      <span class="docno">ASDS001C, revised December 2026</span>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="doc-head">
+      <div class="wrap">
+        <h1 class="t-display">Projects</h1>
+        <p class="t-lead">Simulation results come from Cadence NC-Sim and Icarus Verilog. Synthesis and place-and-route results use the FreePDK45 45&nbsp;nm library. Team projects say who built what.</p>
+      </div>
+    </header>
+    <section class="section-flush" id="projects" aria-label="Projects">
+      <div class="wrap">
+
+        <div class="characteristics">
+          <div class="table-wrap">
+            <table>
+              <caption><b>Table 1.</b> Project characteristics. Each project has its own write-up with figures and waveforms.</caption>
+              <thead><tr><th scope="col">Parameter</th><th scope="col">Test conditions</th><th scope="col">Result</th><th scope="col">Unit</th></tr></thead>
+              <tbody>
+                <tr class="group"><th scope="colgroup" colspan="4">Mesh NoC router for a 16-node multicore <a href="noc-router.html">Read the write-up</a></th></tr>
+                <tr><td>Hop latency</td><td>Uncontended, either virtual channel</td><td class="n">2</td><td>cycles</td></tr>
+                <tr><td>Packets delivered</td><td>Random all-to-all stress test, 16 sources × 480 packets</td><td class="n">7,680 of 7,680</td><td>packets</td></tr>
+                <tr><td>System test sets passing</td><td>16-processor chip, all 240 source and destination pairs, NC-Sim</td><td class="n">10 of 10</td><td>sets</td></tr>
+                <tr class="group"><th scope="colgroup" colspan="4">Pipelined SIMD processor and chip physical design <a href="simd-processor.html">Read the write-up</a></th></tr>
+                <tr><td>Speedup over baseline</td><td>Version C, 20 benchmarks, best of 5 designs</td><td class="n">up to 15.8</td><td>×</td></tr>
+                <tr><td>Cycle reduction from forwarding</td><td>EX/WB-to-ID forwarding, 16-program regression</td><td class="n">19</td><td>%</td></tr>
+                <tr><td>Clock period, synthesis <sup>(1)</sup></td><td>16-node chip, Design Compiler and PrimeTime, 45 nm</td><td class="n">6.5</td><td>ns</td></tr>
+                <tr><td>Clock period, post-route <sup>(1)</sup></td><td>16-node chip, Innovus, 0 setup or hold violations</td><td class="n">13</td><td>ns</td></tr>
+                <tr><td>Non-equivalent points <sup>(1)</sup></td><td>RTL against netlist, Conformal LEC</td><td class="n">0</td><td>points</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">(1) Team work with a partner.</p>
+        </div>
+
+        <article class="feature" aria-labelledby="noc-h">
+          <figure>
+            <div class="fig-frame">
+              <svg viewBox="0 0 400 300" role="img" aria-labelledby="fig2-cap" data-mesh>
+                <g class="mesh-links">
+                  <line class="dg-rule" x1="70" y1="50" x2="330" y2="50"/><line class="dg-rule" x1="70" y1="117" x2="330" y2="117"/>
+                  <line class="dg-rule" x1="70" y1="183" x2="330" y2="183"/><line class="dg-rule" x1="70" y1="250" x2="330" y2="250"/>
+                  <line class="dg-rule" x1="70" y1="50" x2="70" y2="250"/><line class="dg-rule" x1="157" y1="50" x2="157" y2="250"/>
+                  <line class="dg-rule" x1="243" y1="50" x2="243" y2="250"/><line class="dg-rule" x1="330" y1="50" x2="330" y2="250"/>
+                </g>
+                <path class="dg-hot" data-route d="M70 50 H243 V250"/>
+                <g>
+                  <rect class="dg-node" x="56" y="36" width="28" height="28"/><rect class="dg-node" x="143" y="36" width="28" height="28"/><rect class="dg-node" x="229" y="36" width="28" height="28"/><rect class="dg-node" x="316" y="36" width="28" height="28"/>
+                  <rect class="dg-node" x="56" y="103" width="28" height="28"/><rect class="dg-node" x="143" y="103" width="28" height="28"/><rect class="dg-node" x="229" y="103" width="28" height="28"/><rect class="dg-node" x="316" y="103" width="28" height="28"/>
+                  <rect class="dg-node" x="56" y="169" width="28" height="28"/><rect class="dg-node" x="143" y="169" width="28" height="28"/><rect class="dg-node" x="229" y="169" width="28" height="28"/><rect class="dg-node" x="316" y="169" width="28" height="28"/>
+                  <rect class="dg-node" x="56" y="236" width="28" height="28"/><rect class="dg-node" x="143" y="236" width="28" height="28"/><rect class="dg-node" x="229" y="236" width="28" height="28"/><rect class="dg-node" x="316" y="236" width="28" height="28"/>
+                </g>
+                <rect class="dg-hot-fill" data-src x="56" y="36" width="28" height="28"/>
+                <rect class="dg-node" data-dst x="229" y="236" width="28" height="28" style="stroke:var(--probe);stroke-width:3"/>
+                <rect class="dg-arrow" data-packet x="65" y="45" width="10" height="10" hidden/>
+                <text class="dg-text-sm" data-label x="200" y="290" text-anchor="middle" aria-hidden="true">src (0,0) to dst (2,3): X first, then Y</text>
+              </svg>
+            </div>
+            <figcaption id="fig2-cap"><b>Figure 2.</b> 16 routers in a 4×4 mesh. Each packet travels from a random source to a random destination with dimension-order XY routing: it finishes the X hops before any Y hop, so no cycle of channel dependencies can form.</figcaption>
+            <button class="fig-toggle" type="button" data-mesh-toggle hidden>Pause animation</button>
+          </figure>
+          <div>
+            <h2 id="noc-h" class="t-h3">Mesh NoC router for a 16-node multicore</h2>
+            <p class="summary">A 5-port virtual-cut-through router in synthesizable Verilog. The course spec described a 4-node ring with 2 directions, so I extended it to a 4×4 mesh. The mesh then became the network of a 16-processor chip.</p>
+            <dl class="specline">
+              <dt>Design</dt><dd>2 virtual channels, per-VC round-robin arbitration, deadlock-free XY routing, back-pressure, 2-cycle hop latency</dd>
+              <dt>Mesh tests</dt><dd class="nums">10 self-checking tests on the 16-router mesh. The random all-to-all stress test delivered 7,680 of 7,680 packets with no loss or corruption.</dd>
+              <dt>Chip tests</dt><dd class="nums">10 system-level test sets for the 16-processor chip, covering all 240 source and destination pairs. All pass in NC-Sim against an instruction-level reference model.</dd>
+              <dt>My role</dt><dd>Team of 2. I designed the router, the arbiter, their verification, and the system-level test sets.</dd>
+            </dl>
+            <p class="more"><a class="textlink" href="noc-router.html">Read the NoC router write-up</a></p>
+          </div>
+        </article>
+
+        <article class="feature" aria-labelledby="simd-h">
+          <figure>
+            <div class="fig-frame">
+              <svg class="pipe" viewBox="0 0 470 250" role="img" aria-labelledby="fig3-cap" data-pipe>
+                <!-- forwarding paths (lit by the animation when used) -->
+                <path class="dg-rule pipe-fw" data-fw="ex" d="M290 88 V62 H190 V84"/>
+                <path class="dg-rule pipe-fw" data-fw="wb" d="M400 88 V38 H170 V84"/>
+                <text class="dg-text-sm" x="196" y="56">EX→ID forward</text>
+                <text class="dg-text-sm" x="176" y="32">WB→ID forward</text>
+                <!-- stages -->
+                <rect class="dg-box" data-stage="if" x="20" y="88" width="100" height="56"/><text class="dg-text-sm" x="26" y="101">IF</text>
+                <rect class="dg-box" data-stage="id" x="130" y="88" width="100" height="56"/><text class="dg-text-sm" x="136" y="101">ID</text>
+                <rect class="dg-box" data-stage="ex" x="240" y="88" width="100" height="56"/><text class="dg-text-sm" x="246" y="101">EX/MEM</text>
+                <rect class="dg-box" data-stage="wb" x="350" y="88" width="100" height="56"/><text class="dg-text-sm" x="356" y="101">WB</text>
+                <path class="dg-line" d="M120 116 H128 M230 116 H238 M340 116 H348"/>
+                <!-- scoreboard and SFU -->
+                <text class="dg-text-sm" x="180" y="162" text-anchor="middle" data-sb>scoreboard: no busy regs</text>
+                <path class="dg-rule" d="M180 168 V200 H238"/>
+                <rect class="dg-box" x="240" y="176" width="100" height="56"/><text class="dg-text-sm" x="246" y="189">SFU, 64-cycle</text>
+                <rect class="dg-rule" x="250" y="220" width="80" height="6"/>
+                <rect class="dg-accent" data-sfu-bar x="250" y="220" width="0" height="6"/>
+                <path class="dg-rule" data-sfu-out d="M340 204 H400 V146"/>
+                <text class="dg-text-sm" x="406" y="196">shared</text>
+                <text class="dg-text-sm" x="406" y="208">WB port</text>
+                <g data-tokens></g>
+              </svg>
+            </div>
+            <p class="pipe-note t-small" data-pipe-note aria-hidden="true">Version C: instructions keep flowing while a long DIV, SQRT or MOD runs in the SFU.</p>
+            <figcaption id="fig3-cap"><b>Figure 3.</b> Version C, simplified: an in-order 4-stage pipeline with EX-to-ID and WB-to-ID forwarding, a multi-cycle special function unit (SFU) for DIV, MOD and SQRT, and a scoreboard that lets independent instructions finish while a long operation is still running. The SFU's 64 cycles are compressed here.</figcaption>
+            <button class="fig-toggle" type="button" data-pipe-toggle hidden>Pause animation</button>
+          </figure>
+          <div>
+            <h2 id="simd-h" class="t-h3">Pipelined SIMD processor and chip physical design</h2>
+            <p class="summary">A 4-stage pipelined vector processor in synthesizable Verilog. Its single-cycle divider forced every instruction onto a roughly 100&nbsp;ns clock, so a partner and I compared five redesigns. My Version C, a multi-cycle divide unit plus a scoreboard, was the fastest. Sixteen of these processors then went into the mesh chip, which we took through place and route.</p>
+            <dl class="specline">
+              <dt>Version C</dt><dd class="nums">Up to 15.8× faster than the baseline at 23% less area, best of 5 designs on 20 benchmarks</dd>
+              <dt>Clock</dt><dd class="nums">About 100 ns down to 1.84 ns for one processor, after moving DIV, MOD and SQRT into a multi-cycle unit</dd>
+              <dt>Forwarding</dt><dd class="nums">My EX/WB-to-ID forwarding cut total cycles 19% across a 16-program regression and passed 20,024 hazard-unit checks</dd>
+              <dt>Chip flow</dt><dd class="nums">Team work, 16-node chip in 45 nm: timing met at 6.5 ns in synthesis and 13 ns after routing, with 0 setup or hold violations and 0 non-equivalent points in RTL-to-netlist equivalence checking</dd>
+              <dt>My role</dt><dd>Baseline co-designed with a partner. I built the forwarding, the SFU, the scoreboard, and the combined Version E. Synthesis, equivalence checking, and place and route were shared.</dd>
+            </dl>
+            <p class="more"><a class="textlink" href="simd-processor.html">Read the processor and chip write-up</a></p>
+          </div>
+        </article>
+
+        <article class="row" id="sram" aria-labelledby="sram-h">
+          <p class="row-label t-label">Apr 2026</p>
+          <div>
+            <h2 id="sram-h" class="t-h3">512-bit 6T SRAM array</h2>
+            <p>Four 128-bit banks in Cadence Virtuoso with abuttable full-custom bitcell layouts, sense amplifiers, row decoders, and precharge circuitry. DRC and LVS clean.</p>
+            <dl class="specline"><dt>Tools</dt><dd>Cadence Virtuoso</dd></dl>
+          </div>
+        </article>
+        <article class="row" id="mac" aria-labelledby="mac-h">
+          <p class="row-label t-label">Dec 2025</p>
+          <div>
+            <h2 id="mac-h" class="t-h3">16-bit multiply-accumulate datapath</h2>
+            <p>Built from custom D flip-flops, a 16-bit carry-lookahead adder, radix-4 Booth encoders, and 3:2 and 6:2 compressor trees, taken from schematic through custom layout and DRC/LVS verification.</p>
+            <dl class="specline"><dt>Tools</dt><dd>Cadence Virtuoso</dd></dl>
+          </div>
+        </article>
+        <article class="row" id="social" aria-labelledby="social-h">
+          <p class="row-label t-label">May 2026</p>
+          <div>
+            <h2 id="social-h" class="t-h3">24hr Social: embedded automation system</h2>
+            <p>ATmega1284P firmware that coordinates RFID order tracking, ultrasonic sensing, motor control, and four dispensing stations through a finite state machine and a statically allocated circular queue.</p>
+            <dl class="specline"><dt>Tools</dt><dd>C, ATmega1284P, SPI, I²C, ADC, timers, pin-change interrupts</dd></dl>
+          </div>
+        </article>
+        <article class="row" id="fpga" aria-labelledby="fpga-h">
+          <p class="row-label t-label">Apr 2025</p>
+          <div>
+            <h2 id="fpga-h" class="t-h3">1st Person, 2nd Row: FPGA game</h2>
+            <p>A game built entirely in hardware on a Nexys Artix-7, with one-hot FSMs for game logic, VGA output, seven-segment displays, and physical I/O.</p>
+            <dl class="specline"><dt>Tools</dt><dd>Verilog, Xilinx Vivado, QuestaSim</dd></dl>
+          </div>
+        </article>
+        <p class="also"><strong>Also:</strong> a reinforcement-learning UNO agent that raised its win rate from 2.4% to 28.3%, and a Python pipeline benchmarking distributed task schedulers (HEFT, CPoP, SDBATS) for USC's Autonomous Networks Research Group.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="wrap">
+      <div class="footer-grid">
+        <h2>Contact</h2>
+        <div>
+          <p class="prose"><span>I'm looking for new-grad roles in design verification, RTL and ASIC design, FPGA, and avionics hardware starting in 2027. Email is the fastest way to reach me: <a href="mailto:sykes.andrew21@gmail.com">sykes.andrew21@gmail.com</a>.</span></p>
+          <ul class="footer-links">
+            <li><a class="btn btn-primary" href="mailto:sykes.andrew21@gmail.com">Email me</a></li>
+            <li><button class="btn" type="button" data-copy="sykes.andrew21@gmail.com" aria-describedby="copy-status">Copy email address</button></li>
+            <li><a class="btn" href="https://www.linkedin.com/in/atsykes">LinkedIn</a></li>
+            <li><a class="btn" href="../AndrewSykes_Resume.pdf">Resume (PDF)</a></li>
+          </ul>
+          <p class="copy-status" id="copy-status" role="status"></p>
+        </div>
+      </div>
+      <div class="footer-meta t-label">
+        <span>AS-2027, Andrew Sykes</span>
+        <span>Rev. Dec 5, 2026</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

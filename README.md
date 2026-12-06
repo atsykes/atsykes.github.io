@@ -1,6 +1,6 @@
 # AS-2027: Andrew Sykes portfolio
 
-A static site in the "Datasheet" direction: one typeface (Archivo) at three widths, IBM Plex Mono for signal names, and a single solder-mask green accent. It uses plain HTML and CSS plus about 30 lines of JavaScript, with no framework and no build step.
+A static site in the "Datasheet" direction: one typeface (Instrument Sans) at condensed and normal widths, IBM Plex Mono for signal names, and a single datasheet-blue accent. It uses plain HTML and CSS plus about 30 lines of JavaScript, with no framework and no build step.
 
 ## Run it locally
 
@@ -16,7 +16,9 @@ Then open http://localhost:8000. Opening `index.html` by double-clicking works t
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | Home: pinout hero, projects, experience, about, contact |
+| `index.html` | Home: pinout hero, about, revision history, contact |
+| `projects/index.html` | Projects page: results table and every project |
+| `experience/index.html` | Experience page |
 | `projects/noc-router.html` | NoC router write-up |
 | `projects/simd-processor.html` | SIMD processor write-up |
 | `404.html` | Not-found page (GitHub Pages uses it automatically) |
@@ -25,7 +27,7 @@ Then open http://localhost:8000. Opening `index.html` by double-clicking works t
 | `js/site.js` | Header on scroll, copy-email button, router and pipeline animations |
 | `js/wave-viewer.js` | Interactive waveform viewer on the SIMD page |
 | `js/waves-data.js` | Waveform data for the viewer, generated from the VCDs by `../wave-tools/build.py`. Don't edit by hand. |
-| `fonts/` | Archivo (variable) and IBM Plex Mono, WOFF2, with their OFL licenses |
+| `fonts/` | Instrument Sans (variable) and IBM Plex Mono, WOFF2, with their OFL licenses |
 | `images/` | Favicon, share image, and your photos |
 | `AndrewSykes_Resume.pdf` | The resume behind every Resume link. Replace it to update. |
 | `archive-v1/` | The first quick version of the site, kept for reference. Safe to delete. |
@@ -65,4 +67,4 @@ The 404 page uses root-relative paths, so it expects the site at the root of the
 
 ## Fonts and licenses
 
-Archivo (Omnibus-Type) and IBM Plex Mono (IBM) are under the SIL Open Font License 1.1, which allows self-hosting on a website. The license files are in `fonts/`.
+Instrument Sans (Instrument) and IBM Plex Mono (IBM) are under the SIL Open Font License 1.1, which allows self-hosting on a website. The license files are in `fonts/`.
